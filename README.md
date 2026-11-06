@@ -29,4 +29,4 @@ We will apply length and confidence filters to language detection and manually c
 
 ## Status
 
-Initial project setup. The sample database is included locally; analysis scripts and results are planned.
+The popularity portion of Experiment 1 is implemented in [exp1/popularity](exp1/popularity/README.md), with reproducible scripts and results. Manual validation is complete; other comparisons remain planned. The sample database is local and excluded from Git.
