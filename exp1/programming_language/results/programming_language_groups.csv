@@ -1,0 +1,103 @@
+programming_language,group,repositories
+Python,Python,3862
+TypeScript,TypeScript,2706
+JavaScript,JavaScript,1186
+Shell,Shell,876
+No language,No language,728
+HTML,HTML,549
+Rust,Rust,311
+Go,Go,268
+C#,C#,207
+Java,Java,102
+PowerShell,PowerShell,97
+Dart,Other,85
+Lua,Other,69
+Jupyter Notebook,Other,64
+C++,Other,61
+PHP,Other,61
+Kotlin,Other,55
+Swift,Other,53
+TeX,Other,42
+Vue,Other,38
+MDX,Other,37
+Nix,Other,31
+CSS,Other,30
+Astro,Other,27
+C,Other,27
+Ruby,Other,26
+Svelte,Other,16
+Elixir,Other,13
+Solidity,Other,13
+Go Template,Other,12
+HCL,Other,12
+GDScript,Other,11
+Makefile,Other,10
+Blade,Other,8
+PLpgSQL,Other,7
+GLSL,Other,6
+Markdown,Other,6
+Vim Script,Other,6
+Zig,Other,6
+Batchfile,Other,5
+R,Other,5
+Gherkin,Other,4
+Lean,Other,4
+Liquid,Other,4
+Mermaid,Other,4
+Nushell,Other,4
+QML,Other,4
+SCSS,Other,4
+1C Enterprise,Other,3
+Dockerfile,Other,3
+Emacs Lisp,Other,3
+Handlebars,Other,3
+Mojo,Other,3
+Perl,Other,3
+Stata,Other,3
+TSQL,Other,3
+Apex,Other,2
+Assembly,Other,2
+AutoHotkey,Other,2
+Common Lisp,Other,2
+Fennel,Other,2
+Jinja,Other,2
+Just,Other,2
+OCaml,Other,2
+Pascal,Other,2
+Awk,Other,1
+BlitzBasic,Other,1
+Cairo,Other,1
+Clojure,Other,1
+EJS,Other,1
+Elm,Other,1
+F#,Other,1
+FreeMarker,Other,1
+Groovy,Other,1
+Hack,Other,1
+Haskell,Other,1
+JetBrains MPS,Other,1
+Julia,Other,1
+Less,Other,1
+MLIR,Other,1
+Monkey C,Other,1
+Motoko,Other,1
+Objective-C,Other,1
+Objective-C++,Other,1
+Objective-J,Other,1
+Open Policy Agent,Other,1
+RenderScript,Other,1
+Rich Text Format,Other,1
+Rocq Prover,Other,1
+Roff,Other,1
+SMT,Other,1
+Scala,Other,1
+ShaderLab,Other,1
+Smarty,Other,1
+Standard ML,Other,1
+Tcl,Other,1
+Typst,Other,1
+VHDL,Other,1
+Visual Basic 6.0,Other,1
+Wolfram Language,Other,1
+XSLT,Other,1
+jq,Other,1

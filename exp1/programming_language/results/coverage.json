@@ -1,0 +1,28 @@
+{
+  "artifact_instances": 29786,
+  "unique_hashes": 13000,
+  "repository_hash_pairs": 23413,
+  "repositories": 11841,
+  "language_column": "language",
+  "distinct_programming_languages": 101,
+  "no_language_repositories": 728,
+  "no_language_pairs": 2565,
+  "other_group_repositories": 949,
+  "top": 10,
+  "groups": [
+    "Python",
+    "TypeScript",
+    "JavaScript",
+    "Shell",
+    "HTML",
+    "Rust",
+    "Go",
+    "C#",
+    "Java",
+    "PowerShell",
+    "Other",
+    "No language"
+  ],
+  "database_sha256": "683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658",
+  "classifications_sha256": "e1bae0f29a369be0c5a551486aa4ed66e85f54213469ec531fd95b842b5c8792"
+}
