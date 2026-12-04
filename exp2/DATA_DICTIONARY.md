@@ -6,7 +6,7 @@ Built by `build_dataset.py` from `skills_query.sql` run against `agent_skills_sa
 python build_dataset.py --db ../agent_skills_sample.db --sql skills_query.sql --out skills_clean.csv
 ```
 
-The output has one row per unique skill file (`file_sha`): 11,154 rows and 43 columns.
+The output has one row per unique skill file (`file_sha`): 11,154 rows and 36 columns.
 
 ## How rows are selected and dropped
 
@@ -31,6 +31,28 @@ The symlink filter runs first. Symlinks also fail the front-matter check, so if 
 - **No commit history (`history_fetched` is not 1):** `commit_count`, `first_commit_at`, `last_commit_at`, `commit_span_days` and `avg_days_between_commits` are set to blank. `is_single_commit` and `skill_age_days` are also blank for these rows. Only 2,602 of the kept rows have history, so filter on `history_fetched == 1` for the maintenance analysis.
 - **Missing repository metadata:** 5 rows have no `stars`/`is_fork` even though `metadata_fetched = 1`. These are flagged by `metadata_missing` and not dropped.
 
+#### Why these rows are kept in the CSV
+Filter these rows inside each analysis, not in the shared CSV. RQ2 has two outcomes, and only maintenance needs commit history.
+
+- **Reuse doesn't need history.** `n_repos`, `n_owners` and `is_reused` are counted across the whole database and are filled in for every row. Dropping rows without history would cut the reuse sample from 11,154 to 2,602 (77% fewer rows).
+- **Rows with history aren't a random subset.** They are copied more often, so a reuse analysis limited to them would lean toward heavily copied skills:
+
+  | | No history | Has history |
+  |---|---|---|
+  | Rows | 8,552 | 2,602 |
+  | Reused (in more than one repo) | 21.2% | 26.6% |
+  | Mean repos per skill | 1.56 | 2.94 |
+  | Median stars | 2 | 1 |
+  | Median description words | 28 | 28 |
+
+- **Maintenance does need the filter.** Its outcomes are blank without history, so that analysis uses only `history_fetched == 1`. Report that its results cover only skills with commit history, which are copied more often than the rest.
+- **Missing metadata barely matters.** Only 5 rows lack stars. Most regression functions skip rows with a missing control such as `log_stars`, so these rows drop out of any model that uses stars. Removing them explicitly is harmless; filter on `metadata_missing == 1`, not `metadata_fetched`, which is 1 even for these rows.
+
+```python
+reuse_df = df                                  # 11,154 rows
+maint_df = df[df["history_fetched"] == 1]      # 2,602 rows
+```
+
 ### Not filtered, but worth considering
 - **Non-English descriptions:** 797 rows have `desc_non_ascii_ratio > 0.3`. The English spaCy model gives unreliable word and verb features for these.
 - **Test and template files:** fixtures such as "mock-skill" and "A user-installed skill" pass every filter and slightly inflate reuse counts.
@@ -41,9 +63,7 @@ The symlink filter runs first. Symlinks also fail the front-matter check, so if 
 | Variable | Source / how computed |
 |---|---|
 | file_sha | `artifacts.file_sha`, the content hash (one row per value) |
-| repo_name | `artifacts.repo_full_name` of the representative copy (`dedup_primary = 1`) |
-| repo_path | `artifacts.path`, the file path of SKILL.md inside that repo |
-| location_class | `artifacts.location_class`: where the file sits (`skills-dir`, `canonical`, `other`) |
+| repo_name | `artifacts.repo_full_name` of the representative copy (`dedup_primary = 1`), i.e. the repository name as `owner/repo` |
 
 ### Description features (predictors)
 | Variable | Source / how computed |
@@ -52,7 +72,7 @@ The symlink filter runs first. Symlinks also fail the front-matter check, so if 
 | desc_chars | Character count of the description |
 | desc_words | Word count after spaCy tokenizing (alphabetic tokens only) |
 | desc_unique_words | Distinct lowercased words |
-| desc_mattr | Moving-average type-token ratio, window of 10 words. Falls back to a plain type-token ratio if there are 10 or fewer words. Blank if there are no words |
+| desc_mattr | Moving-average type-token ratio, window of 10 words. Falls back to a plain type-token ratio if there are 10 or fewer words. Blank if there are no words. Measures word variety independently of length; see [About MATTR](#about-mattr) |
 | n_action_verbs | Count of tokens spaCy tags as VERB (helpers like "is" are excluded) |
 | has_action_verb | 1 if `n_action_verbs > 0` |
 | desc_non_ascii_ratio | Share of non-ASCII characters. A high value flags non-English descriptions |
@@ -72,30 +92,21 @@ The symlink filter runs first. Symlinks also fail the front-matter check, so if 
 | n_repos | Distinct `repo_full_name` per hash |
 | n_owners | Distinct `repos.owner` per hash |
 | n_occurrences | Total rows per hash (sanity check) |
-| n_repos_nonfork, n_owners_nonfork | Same counts excluding `is_fork = 1`. Identical to the plain counts in this sample because there are no forks |
-| is_reused | 1 if `n_repos > 1` |
+| n_repos_nonfork, n_owners_nonfork | Same counts excluding `is_fork = 1`. Intended for a fork robustness check, but identical to the plain counts in this sample because there are no forks |
+| is_reused | 1 if `n_repos > 1`. An optional yes/no version of the reuse outcome |
 
 ### Controls
 | Variable | Source / how computed |
 |---|---|
-| body_chars | `artifacts.body_chars`: length of the SKILL.md body |
+| body_chars | `artifacts.body_chars`: length of the SKILL.md body. Heavily skewed, so use `log_body_chars` in models |
 | log_body_chars | `log(1 + body_chars)` |
-| stars | `repos.stars` of the representative repo |
+| stars | `repos.stars` of the representative repo. Heavily skewed, so use `log_stars` in models |
 | log_stars | `log(1 + stars)` |
 | is_fork | `repos.is_fork` of the representative repo. Always 0 or blank in this sample, so it can't be used as a control |
 | skill_age_days | Days from `first_commit_at` to the snapshot date 2026-07-24 (the day after the latest commit in the DB). History rows only |
 | repo_age_days | Days from `repo_created_at` to the snapshot date. Available for nearly all rows |
 | repo_created_at | `repos.created_at` |
 | pushed_at | `repos.pushed_at`: last push to the repo |
-
-### Optional extra controls
-| Variable | Source / how computed |
-|---|---|
-| sibling_count | `artifacts.sibling_count`: files next to SKILL.md in its folder |
-| sibling_bytes | `artifacts.sibling_bytes`: total size of those files |
-| has_scripts | `artifacts.has_scripts`: 1 if the skill folder contains scripts |
-| has_references | `artifacts.has_references`: 1 if the skill folder contains reference files |
-| license | `repos.license` |
 | language | `repos.language`: the repo's main programming language |
 
 ### Filter and quality flags
@@ -109,6 +120,29 @@ The symlink filter runs first. Symlinks also fail the front-matter check, so if 
 ### Used during cleaning, then dropped (not in the CSV)
 | Variable | Purpose |
 |---|---|
-| is_symlink | Flags files whose content is only a path to another file; those rows are removed |
+| is_symlink | Flags symlinks, whose rows are removed. A symlink (symbolic link) is a file that points to another file or folder instead of holding its own data, much like a shortcut. In this database its content is just the target path (e.g. `../../caveman-compress/SKILL.md`), so it isn't a skill |
 | content_fetched, content_sha_ok | Used to drop rows whose content wasn't fetched or didn't match its hash |
 | content_len, content_head | Content length and first 200 characters, used to detect symlinks |
+
+## About MATTR
+
+MATTR (moving-average type-token ratio) measures lexical diversity in a way that doesn't depend on text length.
+
+**Type-token ratio (TTR).** The number of unique words ("types") divided by the total number of words ("tokens"). "run the tests and run the build" has 7 words and 5 unique ones, so TTR = 5/7 ≈ 0.71.
+
+**The problem with TTR.** It falls as text gets longer, because common words keep repeating. A 100-word description almost always scores lower than a 10-word one, even if it is just as varied. So raw TTR and `desc_unique_words` mostly measure length.
+
+**How MATTR fixes this.**
+1. Choose a window size, such as 10 words.
+2. Slide the window one word at a time across the description.
+3. Compute the TTR inside each window.
+4. Average the window values.
+
+Every window has the same length, so descriptions of different lengths are compared fairly. A MATTR near 1 means almost every word in a window is different; a lower value means more repetition.
+
+**Why it's included.** `desc_unique_words` rises with length. If descriptions with more unique words are reused more, that could just mean longer descriptions are reused more. Running the analysis with `desc_mattr` checks whether diversity matters beyond length.
+
+**Details in `build_dataset.py`:**
+- **Window size:** 10 (`MATTR_WINDOW`), because descriptions are short. The common default of 50 would leave most of them shorter than one window.
+- **Short descriptions:** with 10 words or fewer there is no room to slide, so plain TTR is used.
+- **High values are expected:** with a 10-word window most values are close to 1 (mean 0.97 in this data). What matters is the differences between skills.

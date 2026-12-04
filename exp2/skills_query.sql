@@ -24,8 +24,6 @@ SELECT
     -- identifiers
     artifacts.file_sha,
     artifacts.repo_full_name                       AS repo_name,
-    artifacts.path                                 AS repo_path,
-    artifacts.location_class,
 
     -- description and quality flags
     artifacts.description,
@@ -37,13 +35,8 @@ SELECT
 
     -- controls
     artifacts.body_chars,
-    artifacts.sibling_count,
-    artifacts.sibling_bytes,
-    artifacts.has_scripts,
-    artifacts.has_references,
     repos.stars,
     repos.is_fork,
-    repos.license,
     repos.language,
     repos.metadata_fetched,
     repos.created_at                               AS repo_created_at,  -- for exposure time

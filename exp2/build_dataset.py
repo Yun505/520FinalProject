@@ -118,8 +118,7 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 
     # SQLite stores booleans as 0/1 (or NULL): make them plain 0/1 numbers
     flag_cols = ["frontmatter_valid", "content_fetched", "content_sha_ok",
-                 "history_fetched", "metadata_fetched", "is_fork",
-                 "has_scripts", "has_references"]
+                 "history_fetched", "metadata_fetched", "is_fork"]
     for c in flag_cols:
         df[c] = pd.to_numeric(df[c], errors="coerce")
 
