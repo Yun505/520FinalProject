@@ -57,6 +57,10 @@ maint_df = df[df["history_fetched"] == 1]      # 2,602 rows
 - **Non-English descriptions:** 797 rows have `desc_non_ascii_ratio > 0.3`. The English spaCy model gives unreliable word and verb features for these.
 - **Test and template files:** fixtures such as "mock-skill" and "A user-installed skill" pass every filter and slightly inflate reuse counts.
 
+## Primary analysis population
+
+The extraction table above is shared input, not the final RQ2 population. The primary analysis joins the RQ1 natural-language labels, retaining English-labelled whole-skill prose, then requires stars and usable description words. This leaves 9,571 hashes for reuse, 2,225 with history for maintenance, and 699 with multiple commits for average-gap correlations. The previous non-ASCII-filtered results remain available as a comparison; character share is not a reliable language identifier.
+
 ## Columns
 
 ### Identifiers
@@ -72,10 +76,10 @@ maint_df = df[df["history_fetched"] == 1]      # 2,602 rows
 | desc_chars | Character count of the description |
 | desc_words | Word count after spaCy tokenizing (alphabetic tokens only) |
 | desc_unique_words | Distinct lowercased words |
-| desc_mattr | Moving-average type-token ratio, window of 10 words. Falls back to a plain type-token ratio if there are 10 or fewer words. Blank if there are no words. Measures word variety independently of length; see [About MATTR](#about-mattr) |
+| desc_mattr | Moving-average type-token ratio, window of 10 words. Falls back to a plain type-token ratio if there are 10 or fewer words. Blank if there are no words. Reduces the dependence of word variety on text length; see [About MATTR](#about-mattr) |
 | n_action_verbs | Count of tokens spaCy tags as VERB (helpers like "is" are excluded) |
 | has_action_verb | 1 if `n_action_verbs > 0` |
-| desc_non_ascii_ratio | Share of non-ASCII characters. A high value flags non-English descriptions |
+| desc_non_ascii_ratio | Share of non-ASCII characters. A character statistic; it does not reliably identify description language |
 
 ### Outcomes: maintenance (blank unless `history_fetched = 1`)
 | Variable | Source / how computed |
@@ -126,7 +130,7 @@ maint_df = df[df["history_fetched"] == 1]      # 2,602 rows
 
 ## About MATTR
 
-MATTR (moving-average type-token ratio) measures lexical diversity in a way that doesn't depend on text length.
+MATTR (moving-average type-token ratio) measures lexical diversity using fixed-size windows to reduce dependence on total text length. The short-description fallback still uses plain TTR.
 
 **Type-token ratio (TTR).** The number of unique words ("types") divided by the total number of words ("tokens"). "run the tests and run the build" has 7 words and 5 unique ones, so TTR = 5/7 ≈ 0.71.
 
@@ -138,7 +142,7 @@ MATTR (moving-average type-token ratio) measures lexical diversity in a way that
 3. Compute the TTR inside each window.
 4. Average the window values.
 
-Every window has the same length, so descriptions of different lengths are compared fairly. A MATTR near 1 means almost every word in a window is different; a lower value means more repetition.
+For descriptions longer than the window, every window has the same length. This reduces length effects, but descriptions using the short-text fallback are not strictly comparable on that basis. A MATTR near 1 means almost every word in a window is different; a lower value means more repetition.
 
 **Why it's included.** `desc_unique_words` rises with length. If descriptions with more unique words are reused more, that could just mean longer descriptions are reused more. Running the analysis with `desc_mattr` checks whether diversity matters beyond length.
 

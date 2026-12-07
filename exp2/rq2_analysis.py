@@ -38,8 +38,11 @@ def prepare(args):
     attrition = [('rows_in_csv', len(df))]
     if args.classifications:
         lang = pd.read_csv(args.classifications)[['file_sha', 'language']]
-        df = df.merge(lang, on='file_sha', how='left')
-        df = df[df['language'] == 'en']
+        lang = lang.rename(columns={'language': 'skill_language'})
+        df = df.merge(lang, on='file_sha', how='left', validate='one_to_one')
+        if df['skill_language'].isna().any():
+            raise ValueError('Some skill hashes have no natural-language classification')
+        df = df[df['skill_language'] == 'en']
         attrition.append(('english_by_RQ1_classifier', len(df)))
     else:
         df = df[df['desc_non_ascii_ratio'].fillna(1) <= args.max_non_ascii]
