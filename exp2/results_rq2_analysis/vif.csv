@@ -1,0 +1,14 @@
+model,term,vif
+m1_length,z_log_desc_words,1.1899052332106757
+m1_length,z_log_body_chars,1.1904967442310865
+m1_length,z_log_stars,1.0038408742414133
+m2_mattr_verb,z_log_desc_words,1.4461858989968086
+m2_mattr_verb,z_desc_mattr,1.0295169456222675
+m2_mattr_verb,has_action_verb,1.2082795105486066
+m2_mattr_verb,z_log_body_chars,1.1927334088299824
+m2_mattr_verb,z_log_stars,1.0038779799975204
+m2b_unique_verb,z_log_desc_words,7.1823683760348445
+m2b_unique_verb,z_desc_unique_words,6.312722171880282
+m2b_unique_verb,has_action_verb,1.279368246148981
+m2b_unique_verb,z_log_body_chars,1.1917345781802113
+m2b_unique_verb,z_log_stars,1.0040837155462963

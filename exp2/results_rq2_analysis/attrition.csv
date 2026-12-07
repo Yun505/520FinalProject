@@ -1,0 +1,6 @@
+step,rows
+rows_in_csv,11154
+non_ascii_ratio<=0.3,10357
+has_stars,10353
+has_description_words,10349
+maintenance_subset (history_fetched=1),2414

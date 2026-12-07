@@ -1,0 +1,16 @@
+{
+  "attrition": {
+    "rows_in_csv": 11154,
+    "non_ascii_ratio<=0.3": 10357,
+    "has_stars": 10353,
+    "has_description_words": 10349,
+    "maintenance_subset (history_fetched=1)": 2414
+  },
+  "has_action_verb_share": 0.9231809836699199,
+  "seed": 520,
+  "subsets": 200,
+  "subset_failures": 64,
+  "statsmodels": "0.15.0",
+  "csv_sha256": "211a6ca2350a3688b457b977e2541266f80096773d783b9cbf0f85fd2b0b75c9",
+  "english_filter": "non_ascii_ratio<=0.3"
+}
