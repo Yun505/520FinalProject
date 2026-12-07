@@ -1,4 +1,6 @@
-# RQ2 analysis results
+# Archived preliminary RQ2 analysis results
+
+**Superseded:** the project uses only [`results_rq2_english/`](https://github.com/Yun505/520FinalProject/tree/main/exp2/results_rq2_english). These preliminary results are retained for provenance, not for reporting. The original character filter was replaced because non-ASCII share does not reliably identify English.
 
 Skills analysed: 10349 (reuse) and 2414 with commit history (maintenance). Language filter: non_ascii_ratio<=0.3. `has_action_verb` = 1 for 92.3% of skills.
 
