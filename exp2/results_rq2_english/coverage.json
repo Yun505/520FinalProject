@@ -1,0 +1,16 @@
+{
+  "attrition": {
+    "rows_in_csv": 11154,
+    "english_by_RQ1_classifier": 9587,
+    "has_stars": 9582,
+    "has_description_words": 9571,
+    "maintenance_subset (history_fetched=1)": 2225
+  },
+  "has_action_verb_share": 0.9319820290460767,
+  "seed": 520,
+  "subsets": 200,
+  "subset_failures": 61,
+  "statsmodels": "0.15.0",
+  "csv_sha256": "211a6ca2350a3688b457b977e2541266f80096773d783b9cbf0f85fd2b0b75c9",
+  "english_filter": "RQ1 classifier"
+}

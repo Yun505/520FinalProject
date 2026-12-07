@@ -1,0 +1,10 @@
+Outcome,Property,Rate ratio (95% CI),p (unadjusted),Holm p,Same sign in half-samples,Holds without mass-copied skills,Verdict
+reuse_owners,"Description length (log words, per SD)",0.78 (0.68–0.91),0.0012,0.0261,1.00,yes,Supported: lower with this property
+reuse_owners,"Lexical diversity (MATTR, per SD)",0.98 (0.88–1.08),0.6408,1.0000,0.57,no,Not significant after Holm correction
+reuse_owners,Has action verb (yes vs. no),1.02 (0.68–1.52),0.9381,1.0000,0.48,no,Not significant after Holm correction
+reuse_repos,"Description length (log words, per SD)",0.79 (0.69–0.91),0.0011,0.0242,1.00,yes,Supported: lower with this property
+reuse_repos,"Lexical diversity (MATTR, per SD)",0.98 (0.89–1.09),0.7362,1.0000,0.59,no,Not significant after Holm correction
+reuse_repos,Has action verb (yes vs. no),1.03 (0.70–1.50),0.8970,1.0000,0.56,no,Not significant after Holm correction
+maint_commits,"Description length (log words, per SD)",0.99 (0.86–1.13),0.8354,1.0000,0.34,n/a,Not significant after Holm correction
+maint_commits,"Lexical diversity (MATTR, per SD)",0.97 (0.86–1.09),0.5718,1.0000,0.71,n/a,Not significant after Holm correction
+maint_commits,Has action verb (yes vs. no),2.18 (1.32–3.60),0.0023,0.0453,0.99,n/a,Supported: higher with this property

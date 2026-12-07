@@ -13,8 +13,10 @@ Each unique skill (one `file_sha`, i.e. one content hash) is counted once. Its d
 2. Install the dependencies and the English spaCy model:
    ```
    python -m pip install -r requirements.txt
+   python -m pip install statsmodels==0.15.0
+   python -m spacy download en_core_web_sm
    ```
-3. Put the sample database (`agent_skills_sample.db`) where the commands below expect it. The scripts open it **read-only**, so it is never modified.
+3. Obtain `agent_skills_sample.zip` from the [dataset authors' sample repository](https://github.com/giuseppedestefanis/gitskills-sample) and extract it and keep `agent_skills_sample.db` at the repository root. The scripts open it **read-only**, so it is never modified.
 
 ## Files
 
@@ -32,8 +34,8 @@ Each unique skill (one `file_sha`, i.e. one content hash) is counted once. Its d
 | File | What it is |
 |---|---|
 | `agent_skills_sample.db` | The GitSkills sample (SQLite): tables `artifacts`, `repos`, `artifact_siblings`, `mining_runs`. Input only. |
-| `skills_clean.csv` | Cleaned table with one row per unique skill (36 columns). Created by `build_dataset.py`. Column definitions are in `data_dictionary.md`. |
-| `data_dictionary.md` | Explains how rows are selected and dropped and what each column means. |
+| `skills_clean.csv` | Cleaned table with one row per unique skill (36 columns). Created by `build_dataset.py`. Column definitions are in `DATA_DICTIONARY.md`. |
+| `DATA_DICTIONARY.md` | Explains how rows are selected and dropped and what each column means. |
 
 ## How to run
 
@@ -43,10 +45,10 @@ Run the commands from the folder that holds the scripts.
 
 ```
 # 1. Build the cleaned dataset (about 11,000 rows)
-python build_dataset.py --db agent_skills_sample.db --sql skills_query.sql --out skills_clean.csv
+python build_dataset.py --db ../agent_skills_sample.db --sql skills_query.sql --out skills_clean.csv
 
 # 2. Run the analysis, figures and report
-python rq2_analysis.py --csv skills_clean.csv --subsets 200
+python rq2_analysis.py --csv skills_clean.csv --classifications ../exp1/popularity/results/classifications.csv --subsets 200 --out results_rq2_english
 ```
 
 Options for `rq2_analysis.py` (all optional):
@@ -63,13 +65,13 @@ Options for `rq2_analysis.py` (all optional):
 The full run fits many negative binomial models, so it can take several minutes. To use the RQ1 language labels, run the RQ1 script first, then:
 
 ```
-python rq2_analysis.py --csv skills_clean.csv --classifications results/classifications.csv
+python rq2_analysis.py --csv skills_clean.csv --classifications ../exp1/popularity/results/classifications.csv --subsets 200 --out results_rq2_english
 ```
 
 
 ## What the RQ2 analysis produces
 
-All files are written to `results_rq2_analysis/`. Start with `findings.md`.
+The primary English-filtered run writes to `results_rq2_english/`. Start with `findings.md`. It contains 9,571 hashes for reuse and 2,225 for maintenance. The earlier non-ASCII-filtered outputs remain in `results_rq2_analysis/` for comparison. The explicit `--classifications` argument is required to reproduce the primary English-filtered results.
 
 ### Report and figures
 
@@ -114,5 +116,8 @@ All files are written to `results_rq2_analysis/`. Start with `findings.md`.
 - The maintenance analysis covers only skills with commit history, which are copied more often than the rest of the sample.
 - Commit history follows a file's current path, so renamed files undercount their commits.
 - The action-verb flag is true for almost all descriptions, so it has little power to detect differences.
-- Language detection and the non-ASCII filter are approximate; short or mixed-language text can be misclassified.
+- The primary run uses the RQ1 whole-skill English labels; description language can differ from the body, and short or mixed-language text can be misclassified.
 - Some half-sample model fits may not converge; the number skipped is reported in `findings.md` and `coverage.json`.
+## Reproduction verification
+
+The December 7 run rebuilt the cleaned dataset from the raw database and matched all records and feature values. The English-filtered analysis completed 200 stability iterations, with 61 of 600 half-sample model fits skipped. Its environment and input hashes are recorded in `results_rq2_english/run_metadata.json`. The language merge uses a separate `skill_language` column, preserving repository programming-language metadata.
