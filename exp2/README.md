@@ -7,6 +7,16 @@ Analysis of a sample of the GitSkills dataset (SKILL.md files from public GitHub
 
 Each unique skill (one `file_sha`, i.e. one content hash) is counted once. Its duplicates are used only to measure reuse.
 
+## Selected RQ2 analysis
+
+**Use `results_rq2_english/` for all RQ2 findings, tables, and figures.** It is the project's selected analysis, with 9,571 unique hashes for reuse and 2,225 for maintenance. The approved outputs are available in the [English-filtered results directory](https://github.com/Yun505/520FinalProject/tree/main/exp2/results_rq2_english).
+
+The older `results_rq2_analysis/` folder is retained only as a preliminary archive. Its non-ASCII threshold could retain non-English descriptions, so it was replaced by the reviewed RQ1 English labels. This changes sample selection; the description features and statistical approach remain the same.
+
+## Contributions and scope
+
+Julia Zimmerman completed the majority of the RQ2 work: the statistical analysis, regression models, robustness and stability checks, and visualizations. Mark Iyer developed and reviewed the description-feature extraction. The follow-up update only changed the language-label selection, repaired its existing merge option, and reran the existing analysis. It did not introduce a replacement analysis design.
+
 ## Setup
 
 1. Install Python 3.11 or newer.
@@ -56,22 +66,17 @@ Options for `rq2_analysis.py` (all optional):
 | Option | Default | Meaning |
 |---|---|---|
 | `--csv` | `skills_clean.csv` | Input table |
-| `--out` | `results_rq2_analysis/` | Output folder |
+| `--out` | `results_rq2_analysis/` | Legacy script default; explicitly pass `--out results_rq2_english` for the selected analysis |
 | `--subsets` | `200` | Number of random half-samples for the stability check. Use `10` for a quick test run. |
-| `--classifications` | none | Path to RQ1's `classifications.csv`. If given, keeps only skills classified as English. Otherwise skills with a non-ASCII character share above `--max-non-ascii` are dropped. |
-| `--max-non-ascii` | `0.3` | Cutoff for the non-ASCII filter |
+| `--classifications` | none | Required for the project's selected run: pass `../exp1/popularity/results/classifications.csv` to keep RQ1 English labels. Omitting it uses the preliminary character filter. |
+| `--max-non-ascii` | `0.3` | Legacy character filter; not used when `--classifications` is supplied |
 | `--cap-percentile` | `99` | Robustness check: drop skills above this percentile of `n_repos` (mass-copied skills) |
 
-The full run fits many negative binomial models, so it can take several minutes. To use the RQ1 language labels, run the RQ1 script first, then:
-
-```
-python rq2_analysis.py --csv skills_clean.csv --classifications ../exp1/popularity/results/classifications.csv --subsets 200 --out results_rq2_english
-```
-
+The full run fits many negative binomial models, so it can take several minutes. Use the command above with both `--classifications` and `--out`; omitting those options does not reproduce the selected project results.
 
 ## What the RQ2 analysis produces
 
-The primary English-filtered run writes to `results_rq2_english/`. Start with `findings.md`. It contains 9,571 hashes for reuse and 2,225 for maintenance. The earlier non-ASCII-filtered outputs remain in `results_rq2_analysis/` for comparison. The explicit `--classifications` argument is required to reproduce the primary English-filtered results.
+The primary English-filtered run writes to `results_rq2_english/`. Start with `findings.md`. It contains 9,571 hashes for reuse and 2,225 for maintenance. The earlier outputs remain in `results_rq2_analysis/` for provenance only and are not used for the project findings. The explicit `--classifications` argument is required to reproduce the primary English-filtered results.
 
 ### Report and figures
 
@@ -118,6 +123,7 @@ The primary English-filtered run writes to `results_rq2_english/`. Start with `f
 - The action-verb flag is true for almost all descriptions, so it has little power to detect differences.
 - The primary run uses the RQ1 whole-skill English labels; description language can differ from the body, and short or mixed-language text can be misclassified.
 - Some half-sample model fits may not converge; the number skipped is reported in `findings.md` and `coverage.json`.
+
 ## Reproduction verification
 
 The December 7 run rebuilt the cleaned dataset from the raw database and matched all records and feature values. The English-filtered analysis completed 200 stability iterations, with 61 of 600 half-sample model fits skipped. Its environment and input hashes are recorded in `results_rq2_english/run_metadata.json`. The language merge uses a separate `skill_language` column, preserving repository programming-language metadata.

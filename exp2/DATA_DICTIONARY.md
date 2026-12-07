@@ -54,12 +54,14 @@ maint_df = df[df["history_fetched"] == 1]      # 2,602 rows
 ```
 
 ### Not filtered, but worth considering
-- **Non-English descriptions:** 797 rows have `desc_non_ascii_ratio > 0.3`. The English spaCy model gives unreliable word and verb features for these.
+- **Description language:** 797 rows have `desc_non_ascii_ratio > 0.3`, but this character statistic does not reliably identify English. The selected RQ2 analysis uses RQ1 English labels instead; those labels describe whole-skill prose and may differ from a short description.
 - **Test and template files:** fixtures such as "mock-skill" and "A user-installed skill" pass every filter and slightly inflate reuse counts.
 
 ## Primary analysis population
 
-The extraction table above is shared input, not the final RQ2 population. The primary analysis joins the RQ1 natural-language labels, retaining English-labelled whole-skill prose, then requires stars and usable description words. This leaves 9,571 hashes for reuse, 2,225 with history for maintenance, and 699 with multiple commits for average-gap correlations. The previous non-ASCII-filtered results remain available as a comparison; character share is not a reliable language identifier.
+The selected RQ2 outputs are in `exp2/results_rq2_english/`.
+
+The extraction table above is shared input, not the final RQ2 population. The primary analysis joins the RQ1 natural-language labels, retaining English-labelled whole-skill prose, then requires stars and usable description words. This leaves 9,571 hashes for reuse, 2,225 with history for maintenance, and 699 with multiple commits for average-gap correlations. **This English-filtered population is the only RQ2 population used for the project findings.** The previous non-ASCII-filtered results are archived for provenance; character share is not a reliable language identifier.
 
 ## Columns
 
