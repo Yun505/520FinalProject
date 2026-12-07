@@ -1,0 +1,14 @@
+# Python 3.11 or newer is required (the scripts use hashlib.file_digest).
+# Install with:  python -m pip install -r requirements.txt
+
+# Data handling and statistics
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+statsmodels>=0.14
+
+# Figures
+matplotlib>=3.7
+
+# Description features: spaCy tokenizing and part-of-speech tags (build_dataset.py)
+spacy>=3.5
